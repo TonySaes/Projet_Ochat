@@ -7,6 +7,11 @@
 /* 2. Remove default margin */
 * {
   margin: 0;
+  --little-spacing: 0.5rem;
+  --default-pacing: 1rem;
+  --primary-color: #1f1e1e;
+  --secondary-color: white;
+  --button-color: rgb(49, 49, 241);
 }
 
 /* 3. Enable keyword animations */
@@ -57,8 +62,23 @@ h1, h2, h3, h4, h5, h6 {
 
 #app {
     display: flex;
+    height: 100vh;
 }
 body {
-    padding: 1rem;
-    min-height: 100vh;
+    padding: var(--default-pacing);
+    background-color: var(--primary-color);
+    color: var(--secondary-color);
+    position: relative;
+}
+button{
+    background-color: var(--button-color);
+    color: var(--secondary-color);
+    padding: var(--little-spacing);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+input, textarea {
+    border-radius: 5px;
+    border: none;
 }
