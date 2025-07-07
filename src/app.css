@@ -11,7 +11,7 @@
   --default-pacing: 1rem;
   --primary-color: #1f1e1e;
   --secondary-color: white;
-  --button-color: rgb(49, 49, 241);
+  --button-color: rgb(78, 78, 238);
 }
 
 /* 3. Enable keyword animations */
@@ -62,13 +62,12 @@ h1, h2, h3, h4, h5, h6 {
 
 #app {
     display: flex;
-    height: 100vh;
 }
 body {
-    padding: var(--default-pacing);
     background-color: var(--primary-color);
     color: var(--secondary-color);
     position: relative;
+    height: 100vh;
 }
 button{
     background-color: var(--button-color);

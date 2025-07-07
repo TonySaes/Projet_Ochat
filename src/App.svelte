@@ -1,4 +1,17 @@
 <script>
+    async function getDataFromApiMistral() {
+        await fetch("https://api.mistral.ai/v1/endpoint", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer Kq4dn0926fYKy8r0lCUX6cxZU8MqbPXP"
+        }
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+        });
+    };
+    getDataFromApiMistral(); 
 </script>
 
 <aside class="navbar-container hidden">
@@ -73,7 +86,6 @@
         display: flex;
         flex-direction: column;
         height: 100vh;
-        padding: 0;
         overflow: hidden;
     }
     .dialog-container {
@@ -87,13 +99,13 @@
     }
     .dialog-userText {
         width: 50%;
-        background-color: rgb(237, 81, 125);
+        background-color: rgba(237, 81, 125, 0.717);
         padding: 1rem;
         border-radius: 5px;
     }
     .dialog-answerText {
         width: 100%;
-        background-color: rgb(49, 49, 231);
+        background-color: rgba(83, 83, 250, 0.687);
         padding: 1rem;
         border-radius: 5px;
     }
@@ -103,7 +115,7 @@
         display: flex;
         gap: 1rem;
         width: 100%;
-        padding: 1rem;
+        padding:1rem;
     }
     #userQuestion {
         width: 90%;
@@ -117,9 +129,10 @@
         flex-direction: column;
         justify-content: flex-start;
         min-height: 100vh;
+        width: 80%;
         gap: 1rem;
         padding: 1rem;
-        background-color: #434141;
+        background-color: #434141c6;
         z-index: 2;
         position: absolute;
     }
@@ -128,7 +141,12 @@
     }
     .navbar-addItems__form {
         display: flex;
+        width: 100%;
         gap: 1rem;
+    }
+    #navbar-addItem__input {
+        width: 100%;
+        text-align: center;
     }
     .navbar-items__container {
         display: flex;
@@ -139,17 +157,21 @@
     .item-bloc {
         display: flex;
         gap: 1rem;
-        width: 100%;
+        width: 50%;
+        align-self: center;
     }
     .item-bloc__item {
         width: 90%;
+    }
+    .item-bloc__delete {
+        background-color: rgb(224, 60, 60);
     }
     
     /* Gestion aside Login */
 
     .login-container {
         padding: 1rem;
-        background-color: #434141;
+        background-color: #434141c6;
         height: 20%;
         width: 100%;
         padding: 1rem;
