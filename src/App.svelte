@@ -1,38 +1,76 @@
 <script>
-const token = "";
-let userInputQuestion = $state("");
-let aiAnswer = $state('');
-
-async function getDataFromIA(event) {
-    event.preventDefault();
-  try {
-    const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "mistral-tiny",
-        messages: [
-          { role: "system", content: "Tu es un assistant utile." },
-          { role: "user", content: userInputQuestion }
-        ]
-      })
+    let token = $state("");
+    let userInputQuestions = $state([]);
+    let aiAnswers = $state([]);
+    let userInputQuestion = $state({
+        text: ''
     });
+    let aiAnswer = $state({
+        text: ''
+    })
+    let menuAsideLogin;
+    let menuAsideConv;
 
-    const data = await response.json();
-    console.log("Réponse Mistral:", data);
-    aiAnswer = data.choices[0].message.content
-    } catch (error) {
-    console.error("Erreur:", error);
+    function revealAsideLogin() {
+       menuAsideLogin.classList.remove('hidden'); 
     };
-};
+    function revealAsideConv() {
+        menuAsideConv.classList.remove('hidden');
+    };
+    function closeAsideLogin() {
+        menuAsideLogin.classList.add('hidden');
+    };
+    function closeAsideConv() {
+        menuAsideConv.classList.add('hidden');
+    };
+
+    async function getDataFromAI(event) {
+        event.preventDefault();
+        const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            model: "mistral-tiny",
+            messages: [
+            { role: "system", content: "Tu es un assistant utile." },
+            { role: "user", content: userInputQuestion.text }
+            ]
+        })
+        });
+        if (response.ok) {
+            const data = await response.json();
+            console.log("Réponse Mistral:", data);
+            aiAnswer.text = data.choices[0].message.content;
+            aiAnswers.push(aiAnswer);
+            userInputQuestions.push(userInputQuestion);
+            userInputQuestion = {
+                text:''
+            };
+            aiAnswer = {
+                text:''
+            }
+        } else {
+            console.error("Erreur:", response.status);
+        }
+    };
+    function handleTokenSubmit (event) {
+        event.preventDefault();
+        if (!token) {
+            alert("Veuillez saisir la clé API");
+        }
+        closeAsideLogin();
+    };
 
 </script>
 
-<aside class="navbar-container hidden">
-    <h2 class="navbar-title">Mes conversations</h2>
+<aside class="navbar-container hidden" bind:this={menuAsideConv}>
+    <div class="navbar-header">
+        <h2 class="navbar-title">Mes conversations</h2>
+        <button type="button" class="close-button" onclick={closeAsideConv}>X</button>
+    </div>
     <form action="" class="navbar-addItems__form">
         <input type="text" name="navbar-addItem__input" id="navbar-addItem__input" placeholder="Nouvelle conversation">
         <button type="submit" class="navbar-addItems">Valider</button>
@@ -48,30 +86,30 @@ async function getDataFromIA(event) {
 <main class="app-main__container">
     <header class="header-container">
         <div class="header-menu">
-            <button type="button" class="header-menu__conversation">Menu</button>
-            <button type="button" class="header-menu__login">Login</button>
+            <button type="button" class="header-menu__conversation"onclick={(revealAsideConv)}>Menu</button>
+            <button type="button" class="header-menu__login" onclick={revealAsideLogin}>Login</button>
         </div>
         <h1 class="header-title">O'chat - Posez votre question : </h1>
         
     </header>
 
     <div class="dialog-container">
-        <p class="dialog-userText">{userInputQuestion}</p>
-        <p class="dialog-answerText">{aiAnswer}</p>
-        <p class="dialog-userText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nihil dolor labore quisquam, quibusdam earum sed officia magni dicta nisi blanditiis. Dolorem odio reprehenderit nostrum corporis porro iste, explicabo accusantium tempora?</p>
-        <p class="dialog-answerText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Eligendi ducimus sunt architecto consequatur velit pariatur minima, a optio, temporibus corporis, cupiditate eaque amet error corrupti asperiores dolores repellendus voluptatum cum.</p><p class="dialog-userText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nihil dolor labore quisquam, quibusdam earum sed officia magni dicta nisi blanditiis. Dolorem odio reprehenderit nostrum corporis porro iste, explicabo accusantium tempora?</p>
-        <p class="dialog-answerText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Eligendi ducimus sunt architecto consequatur velit pariatur minima, a optio, temporibus corporis, cupiditate eaque amet error corrupti asperiores dolores repellendus voluptatum cum.</p>
+        {#each userInputQuestions as userQuestion, i}
+            <p class="dialog-userText">{userQuestion.text}</p>
+            <p class="dialog-answerText">{aiAnswers[i].text}</p>
+        {/each}
     </div>
 
-    <form action="" class="dialog-userQuestion__form" onsubmit= {getDataFromIA}>
-        <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"bind:value={userInputQuestion}></textarea>
+    <form action="" class="dialog-userQuestion__form" onsubmit= {getDataFromAI}>
+        <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"bind:value={userInputQuestion.text} disabled={!token}></textarea>
         <button type="submit" class="dialog-userQuestion__button">Envoyer</button>
     </form>
 </main>
-<aside class="login-container hidden">
-    <form action="" class="login-form">
+<aside class="login-container hidden" bind:this={menuAsideLogin}>
+    <button type="button" class="close-button"onclick={closeAsideLogin}>X</button>
+    <form action="" class="login-form" onsubmit={handleTokenSubmit}>
         <label for="apiKey">Clé API</label>
-        <input type="text" name="apiKey" id="apiKey">
+        <input type="text" name="apiKey" id="apiKey"bind:value={token}>
         <button type="submit" class="login-button">Valider</button>
     </form>
 </aside>
@@ -86,6 +124,7 @@ async function getDataFromIA(event) {
         align-items: center;
         padding: 1rem;
         z-index: 1;
+        width: 100%;
     }
     .header-title {
         width: 90%;
@@ -104,6 +143,7 @@ async function getDataFromIA(event) {
         flex-direction: column;
         height: 100vh;
         overflow: hidden;
+        width: 100%;
     }
     .dialog-container {
         flex: 1 1 auto;
@@ -113,6 +153,7 @@ async function getDataFromIA(event) {
         flex-direction: column;
         align-items: flex-end;
         gap: 2rem;
+        width: 100%;
     }
     .dialog-userText {
         width: 50%;
@@ -183,7 +224,10 @@ async function getDataFromIA(event) {
     .item-bloc__delete {
         background-color: rgb(224, 60, 60);
     }
-    
+    .navbar-header {
+        display: flex;
+        justify-content: space-between;
+    }
     /* Gestion aside Login */
 
     .login-container {
@@ -204,7 +248,17 @@ async function getDataFromIA(event) {
         width: 70%;
         align-items: center;
     }
+
+    /* Gestion features asides*/
     .hidden {
     display: none;
+    }
+    .close-button {
+        background-color: rgb(224, 60, 60);
+        height: 2rem;
+        width: 2rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 </style>
