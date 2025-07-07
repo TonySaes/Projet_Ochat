@@ -1,17 +1,34 @@
 <script>
-    async function getDataFromApiMistral() {
-        await fetch("https://api.mistral.ai/v1/endpoint", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer Kq4dn0926fYKy8r0lCUX6cxZU8MqbPXP"
-        }
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log(data);
-        });
+const token = "";
+let userInputQuestion = $state("");
+let aiAnswer = $state('');
+
+async function getDataFromIA(event) {
+    event.preventDefault();
+  try {
+    const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "mistral-tiny",
+        messages: [
+          { role: "system", content: "Tu es un assistant utile." },
+          { role: "user", content: userInputQuestion }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    console.log("Réponse Mistral:", data);
+    aiAnswer = data.choices[0].message.content
+    } catch (error) {
+    console.error("Erreur:", error);
     };
-    getDataFromApiMistral(); 
+};
+
 </script>
 
 <aside class="navbar-container hidden">
@@ -39,15 +56,15 @@
     </header>
 
     <div class="dialog-container">
-        <p class="dialog-userText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nihil dolor labore quisquam, quibusdam earum sed officia magni dicta nisi blanditiis. Dolorem odio reprehenderit nostrum corporis porro iste, explicabo accusantium tempora?</p>
-        <p class="dialog-answerText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Eligendi ducimus sunt architecto consequatur velit pariatur minima, a optio, temporibus corporis, cupiditate eaque amet error corrupti asperiores dolores repellendus voluptatum cum.</p>
+        <p class="dialog-userText">{userInputQuestion}</p>
+        <p class="dialog-answerText">{aiAnswer}</p>
         <p class="dialog-userText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nihil dolor labore quisquam, quibusdam earum sed officia magni dicta nisi blanditiis. Dolorem odio reprehenderit nostrum corporis porro iste, explicabo accusantium tempora?</p>
         <p class="dialog-answerText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Eligendi ducimus sunt architecto consequatur velit pariatur minima, a optio, temporibus corporis, cupiditate eaque amet error corrupti asperiores dolores repellendus voluptatum cum.</p><p class="dialog-userText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Nihil dolor labore quisquam, quibusdam earum sed officia magni dicta nisi blanditiis. Dolorem odio reprehenderit nostrum corporis porro iste, explicabo accusantium tempora?</p>
         <p class="dialog-answerText">Lorem ipsum dolor, sit amet consectetur adipisicing elit. Eligendi ducimus sunt architecto consequatur velit pariatur minima, a optio, temporibus corporis, cupiditate eaque amet error corrupti asperiores dolores repellendus voluptatum cum.</p>
     </div>
 
-    <form action="" class="dialog-userQuestion__form">
-        <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"></textarea>
+    <form action="" class="dialog-userQuestion__form" onsubmit= {getDataFromIA}>
+        <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"bind:value={userInputQuestion}></textarea>
         <button type="submit" class="dialog-userQuestion__button">Envoyer</button>
     </form>
 </main>
