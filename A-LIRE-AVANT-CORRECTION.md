@@ -18,7 +18,9 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - Wireframe créé sur figma "https://www.figma.com/design/CqtFAgGvcrtlhJpFT67c3Z/Untitled?node-id=1-2&t=zisntQYrcGHKzE9E-0"
 - Intégration HTML/CSS intégralement terminée. 
 - "BEM" fait sur tout les éléments du HTML. 
-- Intégration CSS ok avec code couleur **à revoir** en fin de challenge. 
+- Intégration CSS ok avec code couleur et animations **à revoir** en fin de challenge. 
 - Responsive sans média query (adaptation envisagée pour les tout petits écrans : un passage à une width de 100 % pour les affichages questions utilisateurs).
 - Mise en place du scroll sur la partie dialogue et maintien du formulaire et du header.
-- Les asides "conversations" et "login" géré et mis en class hidden avec un display : none pour gestion type "burger menu".
+- Les asides "conversations" et "login" géré et mis en class hidden avec un display : none pour gestion type "burger menu", gestion de l'ouverture et de la fermeture des menus ok.
+- Intégration de l'API Mistral grâce à la récupération de la clé API dans le formulaire login. **Les réponses ne semblent pas prendre en compte les réponses précédentes**
+- Auto-scroll à l'ajout de question fonctionnel

@@ -1,7 +1,8 @@
 <script>
+    import { tick } from 'svelte';
     let token = $state("");
-    let userInputQuestions = $state([]);
-    let aiAnswers = $state([]);
+    let allDialogs = $state([]);
+    let dialogs = $state([]);
     let userInputQuestion = $state({
         text: ''
     });
@@ -10,6 +11,7 @@
     })
     let menuAsideLogin;
     let menuAsideConv;
+    let dialogContainer;
 
     function revealAsideLogin() {
        menuAsideLogin.classList.remove('hidden'); 
@@ -23,7 +25,12 @@
     function closeAsideConv() {
         menuAsideConv.classList.add('hidden');
     };
-
+    async function autoScrollDialog () {
+        await tick();
+        if (dialogContainer) {
+            dialogContainer.scrollTop = dialogContainer.scrollHeight;
+        };
+    };
     async function getDataFromAI(event) {
         event.preventDefault();
         const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
@@ -44,14 +51,18 @@
             const data = await response.json();
             console.log("Réponse Mistral:", data);
             aiAnswer.text = data.choices[0].message.content;
-            aiAnswers.push(aiAnswer);
-            userInputQuestions.push(userInputQuestion);
+            dialogs.push({
+                question: userInputQuestion.text,
+                answer: aiAnswer.text
+            });
+            allDialogs.push(dialogs);
             userInputQuestion = {
                 text:''
             };
             aiAnswer = {
                 text:''
-            }
+            };
+            autoScrollDialog();
         } else {
             console.error("Erreur:", response.status);
         }
@@ -93,10 +104,10 @@
         
     </header>
 
-    <div class="dialog-container">
-        {#each userInputQuestions as userQuestion, i}
-            <p class="dialog-userText">{userQuestion.text}</p>
-            <p class="dialog-answerText">{aiAnswers[i].text}</p>
+    <div class="dialog-container" bind:this={dialogContainer}>
+        {#each dialogs as dialog}
+            <p class="dialog-userText">{dialog.question}</p>
+            <p class="dialog-answerText">{dialog.answer}</p>
         {/each}
     </div>
 
