@@ -5,7 +5,11 @@
 
     // Décalaration Etat et Variables
     let token = $state(localStorage.getItem("token"));
+
     let allDialogs = $state([]);
+    let selectedDialogId = $state(null);
+    let newDialogTitle = $state('');
+
     let dialogs = $state([]);
     let userInputQuestion = $state({
         text: "",
@@ -15,6 +19,7 @@
         text: "",
         is_ai_response: true,
     });
+
     let menuAsideLogin;
     let menuAsideConv;
     let dialogContainer;
@@ -62,6 +67,12 @@
 
     async function getDataFromAI(event) {
         event.preventDefault();
+        //7. Condition d'attachement à une conversation
+        if (!selectedDialogId) {
+            alert("Sélectionne une conversation d'abord !");
+            return;
+        };
+        
         const messages = [
             { role: "system", content: "Tu es un assistant utile." },
             ...dialogs.flatMap((dialog) => [
@@ -111,6 +122,7 @@
             body: JSON.stringify({
                 text: userInputQuestion.text,
                 is_ai_response: false,
+                conversation: selectedDialogId,
             }),
         });
 
@@ -121,6 +133,7 @@
             body: JSON.stringify({
                 text: aiAnswer.text,
                 is_ai_response: true,
+                conversation: selectedDialogId,
             }),
         });
 
@@ -136,9 +149,10 @@
 
         // 6. Scroll
         autoScrollDialog();
-    }
 
-    async function getDataFromPocketbase() {
+    };
+
+    async function getDialogFromPocketbase() {
         const response = await fetch(
             "http://127.0.0.1:8090/api/collections/post_AI/records",
         );
@@ -156,13 +170,62 @@
                 });
             }
         }
-
         dialogs = pairedDialogs;
         await tick();
         autoScrollDialog();
-    }
+    };
+
+    async function createConversation(event) {
+        event.preventDefault();
+        if (!newDialogTitle) {
+            return;
+        };
+        await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: newDialogTitle }),
+        });
+        newDialogTitle = "";
+        await getDialogsFromPocketbase();
+    };
+
+    async function deleteConversation(id) {
+        await fetch(`http://127.0.0.1:8090/api/collections/dialog_api/records/${id}`, {
+            method: "DELETE"
+        });
+        allDialogs = allDialogs.filter((conv) => conv.id !== id);
+        if (selectedDialogId === id) {
+            dialogs = [];
+            selectedDialogId = null;
+        };
+    };
+
+    async function getDialogsFromPocketbase() {
+        const response = await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records");
+        const data = await response.json();
+        allDialogs = data.items;
+    };
+
+    async function selectConversation(id) {
+        selectedDialogId = id;
+
+        const response = await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`);
+        const data = await response.json();
+
+        const pairedDialogs = [];
+        for (let i = 0; i < data.items.length; i += 2) {
+            pairedDialogs.push({
+                question: data.items[i]?.text,
+                answer: data.items[i + 1]?.text,
+            });
+        }
+        dialogs = pairedDialogs;
+        closeAsideConv();
+    };
+
     onMount(async () => {
-        await getDataFromPocketbase();
+        await getDialogFromPocketbase();
+        await  getDialogsFromPocketbase();
     });
 </script>
 
@@ -176,12 +239,13 @@
             onclick={closeAsideConv}>X</button
         >
     </div>
-    <form action="" class="navbar-addItems__form">
+    <form action="" class="navbar-addItems__form" onsubmit={createConversation}>
         <input
             type="text"
             name="navbar-addItem__input"
             id="navbar-addItem__input"
             placeholder="Nouvelle conversation"
+            bind:value={newDialogTitle}
         />
         <button
             type="submit"
@@ -191,18 +255,20 @@
     </form>
 
     <div class="navbar-items__container">
-        <div class="item-bloc">
-            <button
-                type="button"
-                class="item-bloc__item"
-                aria-label="Sélectionner la conversation">Conversation 1</button
-            >
-            <button
-                type="button"
-                class="item-bloc__delete"
-                aria-label="Supprimer la conversation">X</button
-            >
-        </div>
+        {#each allDialogs as dialog}
+            <div class="item-bloc">
+                <button
+                    type="button"
+                    class="item-bloc__item"
+                    aria-label="Sélectionner la conversation" onclick={() => selectConversation(dialog.id)}>{dialog.title}</button
+                >
+                <button
+                    type="button"
+                    class="item-bloc__delete"
+                    aria-label="Supprimer la conversation" onclick={() => deleteConversation(dialog.id)}>X</button
+                >
+            </div>
+        {/each}
     </div>
 </aside>
 <main class="app-main__container">

@@ -27,4 +27,13 @@ Mettre en place une application de communication avec une LLM. L'application dev
 
 ### Jour 2 
 
-- 
+- intégration du Markdown
+- ajout du localStorage pour la connexion via la clé API
+- création pocketBase conversation courante et conversations
+- Mise en place de la fonctionnalité de Sidebar conversations
+- création d'une nouvelle conversation effective et association des messages courants à cette dernière.
+- Mise à jour de l'interface au changement de conversation
+- Suppression de conversation via l'interface possible
+- ajout d'une alerte pour la sélection obligatoire d'une conversation
+- projet global fonctionnel
+- TODO : Mise en évidence de la conversation sélectionnée,intégration des composants et factorisation JS (si possible), Mise en variable CSS, Commentaire plus complet.
