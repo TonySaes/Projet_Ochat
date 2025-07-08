@@ -1,16 +1,18 @@
 <script>
     // import
-    import { tick } from 'svelte';
+    import { onMount, tick } from 'svelte';
 
     // Décalaration Etat et Variables
-    let token = $state("");
+    let token = $state(localStorage.getItem('token'));
     let allDialogs = $state([]);
     let dialogs = $state([]);
     let userInputQuestion = $state({
-        text: ''
+        text: '',
+        is_ai_response: false
     });
     let aiAnswer = $state({
-        text: ''
+        text: '',
+        is_ai_response: true
     })
     let menuAsideLogin;
     let menuAsideConv;
@@ -20,89 +22,165 @@
     function revealAsideLogin() {
        menuAsideLogin.classList.remove('hidden'); 
     };
+
     function revealAsideConv() {
         menuAsideConv.classList.remove('hidden');
     };
+
     function closeAsideLogin() {
         menuAsideLogin.classList.add('hidden');
     };
+
     function closeAsideConv() {
         menuAsideConv.classList.add('hidden');
     };
+
+    function handleTokenSubmit (event) {
+    event.preventDefault();
+    if (!token) {
+        alert("Veuillez saisir la clé API");
+        return;
+    }
+    localStorage.setItem('token', token);
+    closeAsideLogin();
+    token = localStorage.getItem('token');
+    };
+
+    function handleLogoffButton () {
+        localStorage.removeItem("token");
+        token = '';
+        dialogs = [];
+    }
+
     async function autoScrollDialog () {
         await tick();
         if (dialogContainer) {
             dialogContainer.scrollTop = dialogContainer.scrollHeight;
         };
     };
+
     async function getDataFromAI(event) {
         event.preventDefault();
+        const messages = [
+            { role: "system", content: "Tu es un assistant utile." },
+            ...dialogs.flatMap(dialog => [
+                { role: "user", content: dialog.question },
+                { role: "assistant", content: dialog.answer }
+            ]),
+            { role: "user", content: userInputQuestion.text }
+        ];
+        // 1. Appel Mistral
         const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
-        method: "POST",
-        headers: {
+            method: "POST",
+            headers: {
             "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+            },
+            body: JSON.stringify({
             model: "mistral-tiny",
-            messages: [
-            { role: "system", content: "Tu es un assistant utile." },
-            { role: "user", content: userInputQuestion.text }
-            ]
-        })
+            messages
+            })
         });
-        if (response.ok) {
-            const data = await response.json();
-            console.log("Réponse Mistral:", data);
-            aiAnswer.text = data.choices[0].message.content;
-            dialogs.push({
-                question: userInputQuestion.text,
-                answer: aiAnswer.text
-            });
-            allDialogs.push(dialogs);
-            userInputQuestion = {
-                text:''
-            };
-            aiAnswer = {
-                text:''
-            };
-            autoScrollDialog();
-        } else {
-            console.error("Erreur:", response.status);
+
+        if (!response.ok) {
+            alert(`Erreur: ${response.status}`);
+            return;
         }
+
+        // 2. Lire la réponse
+        const data = await response.json();
+        console.log("Réponse Mistral:", data);
+
+        aiAnswer.text = data.choices[0].message.content;
+
+        // 3. Ajouter localement
+        dialogs.push({
+            question: userInputQuestion.text,
+            answer: aiAnswer.text
+        });
+
+        // 4. Sauvegarder dans Pocketbase
+        // 4a. Question utilisateur
+        await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                text: userInputQuestion.text,
+                is_ai_response: false
+            })
+        });
+
+        // 4b. Réponse IA
+        await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                text: aiAnswer.text,
+                is_ai_response: true
+            })
+        });
+
+        // 5. Reset
+        userInputQuestion = { 
+            text: '', 
+            is_ai_response: false };
+        aiAnswer = { 
+            text: '', 
+            is_ai_response: true };
+
+        // 6. Scroll
+        autoScrollDialog();
     };
-    function handleTokenSubmit (event) {
-        event.preventDefault();
-        if (!token) {
-            alert("Veuillez saisir la clé API");
+
+    async function getDataFromPocketbase() {
+        const response = await fetch("http://127.0.0.1:8090/api/collections/post_AI/records");
+        const data = await response.json();
+
+        const pairedDialogs = [];
+        for (let i = 0; i < data.items.length; i += 2) {
+            const userMessage = data.items[i];
+            const aiMessage = data.items[i + 1];
+
+            if (userMessage && aiMessage) {
+                pairedDialogs.push({
+                    question: userMessage.text,
+                    answer: aiMessage.text
+                });
+            }
         }
-        closeAsideLogin();
-    };
+
+        dialogs = pairedDialogs;
+        await tick();
+        autoScrollDialog();
+    }
+    onMount(async () => {
+        await getDataFromPocketbase();
+    })
 
 </script>
 
 <aside class="navbar-container hidden" bind:this={menuAsideConv}>
     <div class="navbar-header">
         <h2 class="navbar-title">Mes conversations</h2>
-        <button type="button" class="close-button" onclick={closeAsideConv}>X</button>
+        <button type="button" class="close-button" aria-label="Fermer le menu" onclick={closeAsideConv}>X</button>
     </div>
     <form action="" class="navbar-addItems__form">
         <input type="text" name="navbar-addItem__input" id="navbar-addItem__input" placeholder="Nouvelle conversation">
-        <button type="submit" class="navbar-addItems">Valider</button>
+        <button type="submit" class="navbar-addItems" aria-label="Ajouter une nouvelle conversation">Valider</button>
     </form>
 
-    <div class="navbar-items__container">
+    <div class="navbar-items__container">   
         <div class="item-bloc">
-            <button type="button" class="item-bloc__item" >Conversation 1</button>
-            <button type="button" class="item-bloc__delete">X</button>
+            <button type="button" class="item-bloc__item" aria-label="Sélectionner la conversation">Conversation 1</button>
+            <button type="button" class="item-bloc__delete" aria-label="Supprimer la conversation">X</button>
         </div>
     </div>
 </aside>
 <main class="app-main__container">
     <header class="header-container">
         <div class="header-menu">
-            <button type="button" class="header-menu__conversation"onclick={revealAsideConv}>Menu</button>
-            <button type="button" class="header-menu__login" onclick={revealAsideLogin}>Login</button>
+            <button type="button" class="header-menu__conversation"aria-label="Ouvrir le menu conversation" onclick={revealAsideConv}>Menu</button>
+            <button type="button" class="header-menu__login" aria-label="Ouvrir le menu Login" onclick={revealAsideLogin}>Login</button>
         </div>
         <h1 class="header-title">O'chat - Posez votre question : </h1>
         
@@ -117,16 +195,21 @@
 
     <form action="" class="dialog-userQuestion__form" onsubmit= {getDataFromAI}>
         <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"bind:value={userInputQuestion.text} disabled={!token}></textarea>
-        <button type="submit" class="dialog-userQuestion__button">Envoyer</button>
+        <button type="submit" class="dialog-userQuestion__button" aria-label="Envoyer la question" disabled={!token}>Envoyer</button>
     </form>
 </main>
 <aside class="login-container hidden" bind:this={menuAsideLogin}>
-    <button type="button" class="close-button"onclick={closeAsideLogin}>X</button>
+    <button type="button" class="close-button" aria-label="Fermer le menu Login" onclick={closeAsideLogin}>X</button>
     <form action="" class="login-form" onsubmit={handleTokenSubmit}>
         <label for="apiKey">Clé API</label>
         <input type="text" name="apiKey" id="apiKey"bind:value={token}>
-        <button type="submit" class="login-button">Valider</button>
+        <button type="submit" class="login-button" aria-label="Valider la saisie">Valider</button>
+        {#if !token}
+            <p class="message-logoff">Vous êtes déconnecté.</p>
+        {/if}
     </form>
+    <button type="button" class="logoff-button" aria-label="Déconnexion" onclick={handleLogoffButton}>Déconnexion</button>
+    
 </aside>
 
 
@@ -257,7 +340,7 @@
         z-index: 2;
         position: absolute;
         display: flex;
-        justify-content: center;
+        justify-content: space-between;
     }
     .login-form {
         display: flex;
@@ -266,7 +349,20 @@
         width: 70%;
         align-items: center;
     }
-
+    .logoff-button {
+        background-color: rgb(224, 60, 60);
+        height: 2rem;
+        padding: 0.5rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .logoff-button:hover {
+        background-color: rgb(135, 35, 35);
+    }
+    .message-logoff {
+        text-shadow: rgb(224, 60, 60) 1px 0 10px;
+    }
     /* Gestion features asides*/
     .hidden {
     display: none;
