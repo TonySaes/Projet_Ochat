@@ -1,5 +1,8 @@
 <script>
+    // import
     import { tick } from 'svelte';
+
+    // Décalaration Etat et Variables
     let token = $state("");
     let allDialogs = $state([]);
     let dialogs = $state([]);
@@ -13,6 +16,7 @@
     let menuAsideConv;
     let dialogContainer;
 
+    // Déclaration fonctions
     function revealAsideLogin() {
        menuAsideLogin.classList.remove('hidden'); 
     };
@@ -97,7 +101,7 @@
 <main class="app-main__container">
     <header class="header-container">
         <div class="header-menu">
-            <button type="button" class="header-menu__conversation"onclick={(revealAsideConv)}>Menu</button>
+            <button type="button" class="header-menu__conversation"onclick={revealAsideConv}>Menu</button>
             <button type="button" class="header-menu__login" onclick={revealAsideLogin}>Login</button>
         </div>
         <h1 class="header-title">O'chat - Posez votre question : </h1>
@@ -235,6 +239,9 @@
     .item-bloc__delete {
         background-color: rgb(224, 60, 60);
     }
+    .item-bloc__delete:hover {
+        background-color: rgb(135, 35, 35);
+    }
     .navbar-header {
         display: flex;
         justify-content: space-between;
@@ -271,5 +278,8 @@
         display: flex;
         justify-content: center;
         align-items: center;
+    }
+    .close-button:hover {
+        background-color: rgb(135, 35, 35);
     }
 </style>

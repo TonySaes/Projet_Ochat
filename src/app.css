@@ -11,7 +11,7 @@
   --default-pacing: 1rem;
   --primary-color: #1f1e1e;
   --secondary-color: white;
-  --button-color: rgb(78, 78, 238);
+  --button-color: rgb(79, 79, 237);
 }
 
 /* 3. Enable keyword animations */
@@ -76,6 +76,9 @@ button{
     border: none;
     border-radius: 5px;
     cursor: pointer;
+}
+button:hover {
+  background-color: rgb(55, 55, 166);
 }
 input, textarea {
     border-radius: 5px;
