@@ -1,86 +1,90 @@
 <script>
     // import
-    import { onMount, tick } from 'svelte';
+    import { onMount, tick } from "svelte";
+    import Markdown from "svelte-exmarkdown";
 
     // Décalaration Etat et Variables
-    let token = $state(localStorage.getItem('token'));
+    let token = $state(localStorage.getItem("token"));
     let allDialogs = $state([]);
     let dialogs = $state([]);
     let userInputQuestion = $state({
-        text: '',
-        is_ai_response: false
+        text: "",
+        is_ai_response: false,
     });
     let aiAnswer = $state({
-        text: '',
-        is_ai_response: true
-    })
+        text: "",
+        is_ai_response: true,
+    });
     let menuAsideLogin;
     let menuAsideConv;
     let dialogContainer;
 
     // Déclaration fonctions
     function revealAsideLogin() {
-       menuAsideLogin.classList.remove('hidden'); 
-    };
+        menuAsideLogin.classList.remove("hidden");
+    }
 
     function revealAsideConv() {
-        menuAsideConv.classList.remove('hidden');
-    };
+        menuAsideConv.classList.remove("hidden");
+    }
 
     function closeAsideLogin() {
-        menuAsideLogin.classList.add('hidden');
-    };
+        menuAsideLogin.classList.add("hidden");
+    }
 
     function closeAsideConv() {
-        menuAsideConv.classList.add('hidden');
-    };
-
-    function handleTokenSubmit (event) {
-    event.preventDefault();
-    if (!token) {
-        alert("Veuillez saisir la clé API");
-        return;
+        menuAsideConv.classList.add("hidden");
     }
-    localStorage.setItem('token', token);
-    closeAsideLogin();
-    token = localStorage.getItem('token');
-    };
 
-    function handleLogoffButton () {
+    function handleTokenSubmit(event) {
+        event.preventDefault();
+        if (!token) {
+            alert("Veuillez saisir la clé API");
+            return;
+        }
+        localStorage.setItem("token", token);
+        closeAsideLogin();
+        token = localStorage.getItem("token");
+    }
+
+    function handleLogoffButton() {
         localStorage.removeItem("token");
-        token = '';
+        token = "";
         dialogs = [];
     }
 
-    async function autoScrollDialog () {
+    async function autoScrollDialog() {
         await tick();
         if (dialogContainer) {
             dialogContainer.scrollTop = dialogContainer.scrollHeight;
-        };
-    };
+        }
+    }
 
     async function getDataFromAI(event) {
         event.preventDefault();
         const messages = [
             { role: "system", content: "Tu es un assistant utile." },
-            ...dialogs.flatMap(dialog => [
+            ...dialogs.flatMap((dialog) => [
                 { role: "user", content: dialog.question },
-                { role: "assistant", content: dialog.answer }
+                { role: "assistant", content: dialog.answer },
             ]),
-            { role: "user", content: userInputQuestion.text }
+            { role: "user", content: userInputQuestion.text },
         ];
         // 1. Appel Mistral
-        const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
+        const response = await fetch(
+            "https://api.mistral.ai/v1/chat/completions",
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    model: "mistral-tiny",
+                    messages,
+                }),
             },
-            body: JSON.stringify({
-            model: "mistral-tiny",
-            messages
-            })
-        });
+        );
 
         if (!response.ok) {
             alert(`Erreur: ${response.status}`);
@@ -96,44 +100,48 @@
         // 3. Ajouter localement
         dialogs.push({
             question: userInputQuestion.text,
-            answer: aiAnswer.text
+            answer: aiAnswer.text,
         });
 
         // 4. Sauvegarder dans Pocketbase
         // 4a. Question utilisateur
         await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
             method: "POST",
-            headers: { 'Content-Type': 'application/json' },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 text: userInputQuestion.text,
-                is_ai_response: false
-            })
+                is_ai_response: false,
+            }),
         });
 
         // 4b. Réponse IA
         await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
             method: "POST",
-            headers: { 'Content-Type': 'application/json' },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 text: aiAnswer.text,
-                is_ai_response: true
-            })
+                is_ai_response: true,
+            }),
         });
 
         // 5. Reset
-        userInputQuestion = { 
-            text: '', 
-            is_ai_response: false };
-        aiAnswer = { 
-            text: '', 
-            is_ai_response: true };
+        userInputQuestion = {
+            text: "",
+            is_ai_response: false,
+        };
+        aiAnswer = {
+            text: "",
+            is_ai_response: true,
+        };
 
         // 6. Scroll
         autoScrollDialog();
-    };
+    }
 
     async function getDataFromPocketbase() {
-        const response = await fetch("http://127.0.0.1:8090/api/collections/post_AI/records");
+        const response = await fetch(
+            "http://127.0.0.1:8090/api/collections/post_AI/records",
+        );
         const data = await response.json();
 
         const pairedDialogs = [];
@@ -144,7 +152,7 @@
             if (userMessage && aiMessage) {
                 pairedDialogs.push({
                     question: userMessage.text,
-                    answer: aiMessage.text
+                    answer: aiMessage.text,
                 });
             }
         }
@@ -155,66 +163,118 @@
     }
     onMount(async () => {
         await getDataFromPocketbase();
-    })
-
+    });
 </script>
 
 <aside class="navbar-container hidden" bind:this={menuAsideConv}>
     <div class="navbar-header">
         <h2 class="navbar-title">Mes conversations</h2>
-        <button type="button" class="close-button" aria-label="Fermer le menu" onclick={closeAsideConv}>X</button>
+        <button
+            type="button"
+            class="close-button"
+            aria-label="Fermer le menu"
+            onclick={closeAsideConv}>X</button
+        >
     </div>
     <form action="" class="navbar-addItems__form">
-        <input type="text" name="navbar-addItem__input" id="navbar-addItem__input" placeholder="Nouvelle conversation">
-        <button type="submit" class="navbar-addItems" aria-label="Ajouter une nouvelle conversation">Valider</button>
+        <input
+            type="text"
+            name="navbar-addItem__input"
+            id="navbar-addItem__input"
+            placeholder="Nouvelle conversation"
+        />
+        <button
+            type="submit"
+            class="navbar-addItems"
+            aria-label="Ajouter une nouvelle conversation">Valider</button
+        >
     </form>
 
-    <div class="navbar-items__container">   
+    <div class="navbar-items__container">
         <div class="item-bloc">
-            <button type="button" class="item-bloc__item" aria-label="Sélectionner la conversation">Conversation 1</button>
-            <button type="button" class="item-bloc__delete" aria-label="Supprimer la conversation">X</button>
+            <button
+                type="button"
+                class="item-bloc__item"
+                aria-label="Sélectionner la conversation">Conversation 1</button
+            >
+            <button
+                type="button"
+                class="item-bloc__delete"
+                aria-label="Supprimer la conversation">X</button
+            >
         </div>
     </div>
 </aside>
 <main class="app-main__container">
     <header class="header-container">
         <div class="header-menu">
-            <button type="button" class="header-menu__conversation"aria-label="Ouvrir le menu conversation" onclick={revealAsideConv}>Menu</button>
-            <button type="button" class="header-menu__login" aria-label="Ouvrir le menu Login" onclick={revealAsideLogin}>Login</button>
+            <button
+                type="button"
+                class="header-menu__conversation"
+                aria-label="Ouvrir le menu conversation"
+                onclick={revealAsideConv}>Menu</button
+            >
+            <button
+                type="button"
+                class="header-menu__login"
+                aria-label="Ouvrir le menu Login"
+                onclick={revealAsideLogin}>Login</button
+            >
         </div>
-        <h1 class="header-title">O'chat - Posez votre question : </h1>
-        
+        <h1 class="header-title">O'chat - Posez votre question :</h1>
     </header>
 
     <div class="dialog-container" bind:this={dialogContainer}>
         {#each dialogs as dialog}
-            <p class="dialog-userText">{dialog.question}</p>
-            <p class="dialog-answerText">{dialog.answer}</p>
+            <div class="dialog-userText"><Markdown md={dialog.question}/></div>
+            <div class="dialog-answerText"><Markdown md={dialog.answer}/></div>
         {/each}
     </div>
 
-    <form action="" class="dialog-userQuestion__form" onsubmit= {getDataFromAI}>
-        <textarea name="userQuestion" id="userQuestion" placeholder="Poser une question"bind:value={userInputQuestion.text} disabled={!token}></textarea>
-        <button type="submit" class="dialog-userQuestion__button" aria-label="Envoyer la question" disabled={!token}>Envoyer</button>
+    <form action="" class="dialog-userQuestion__form" onsubmit={getDataFromAI}>
+        <textarea
+            name="userQuestion"
+            id="userQuestion"
+            placeholder="Poser une question"
+            bind:value={userInputQuestion.text}
+            disabled={!token}
+        ></textarea>
+        <button
+            type="submit"
+            class="dialog-userQuestion__button"
+            aria-label="Envoyer la question"
+            disabled={!token}>Envoyer</button
+        >
     </form>
 </main>
 <aside class="login-container hidden" bind:this={menuAsideLogin}>
-    <button type="button" class="close-button" aria-label="Fermer le menu Login" onclick={closeAsideLogin}>X</button>
+    <button
+        type="button"
+        class="close-button"
+        aria-label="Fermer le menu Login"
+        onclick={closeAsideLogin}>X</button
+    >
     <form action="" class="login-form" onsubmit={handleTokenSubmit}>
         <label for="apiKey">Clé API</label>
-        <input type="text" name="apiKey" id="apiKey"bind:value={token}>
-        <button type="submit" class="login-button" aria-label="Valider la saisie">Valider</button>
+        <input type="text" name="apiKey" id="apiKey" bind:value={token} />
+        <button
+            type="submit"
+            class="login-button"
+            aria-label="Valider la saisie">Valider</button
+        >
         {#if !token}
             <p class="message-logoff">Vous êtes déconnecté.</p>
         {/if}
     </form>
-    <button type="button" class="logoff-button" aria-label="Déconnexion" onclick={handleLogoffButton}>Déconnexion</button>
-    
+    <button
+        type="button"
+        class="logoff-button"
+        aria-label="Déconnexion"
+        onclick={handleLogoffButton}>Déconnexion</button
+    >
 </aside>
 
-
 <style>
-    
     /* Gestion header */
     .header-container {
         display: flex;
@@ -271,10 +331,10 @@
         display: flex;
         gap: 1rem;
         width: 100%;
-        padding:1rem;
+        padding: 1rem;
     }
     #userQuestion {
-        width: 90%;
+        width: 100%;
         height: 5rem;
         text-align: center;
     }
@@ -365,7 +425,7 @@
     }
     /* Gestion features asides*/
     .hidden {
-    display: none;
+        display: none;
     }
     .close-button {
         background-color: rgb(224, 60, 60);
