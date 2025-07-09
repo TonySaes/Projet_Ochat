@@ -45,3 +45,5 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - suppression des messages concomitemment à la suppression de la conversation dans pocketbase
 - Commentaires explicatifs sur le script
 - Ajout Icones via Iconify
+- Ajout class selected pour la conversation choisie
+- TODO : intégration des composants

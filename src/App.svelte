@@ -305,8 +305,9 @@
             <div class="item-bloc">
                 <button
                     type="button"
-                    class="item-bloc__item"
-                    aria-label="Sélectionner la conversation" onclick={() => selectConversation(dialog.id)}
+                    aria-label="Sélectionner la conversation" 
+                    onclick={() => selectConversation(dialog.id)}
+                    class="item-bloc__item { selectedDialogId === dialog.id ? 'selected' : '' }"
                 >
                     {dialog.title}
                 </button>
@@ -594,5 +595,8 @@
     }
     .close-button:hover {
         background-color: rgb(135, 35, 35);
+    }
+    .selected {
+        border: 2px solid white;
     }
 </style>
