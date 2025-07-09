@@ -4,12 +4,16 @@
     import Markdown from "svelte-exmarkdown";
 
     // Décalaration Etat et Variables
+
+    //Déclaration état pour gestion APIKey Mistral
     let token = $state(localStorage.getItem("token"));
 
+    //Déclaration états pour gestion des conversations
     let allDialogs = $state([]);
     let selectedDialogId = $state(null);
     let newDialogTitle = $state('');
 
+    //Déclaration états pour gestion de la conversation courante 
     let dialogs = $state([]);
     let userInputQuestion = $state({
         text: "",
@@ -20,11 +24,14 @@
         is_ai_response: true,
     });
 
+    //Déclaration variables pour gestion du DOM + évènements
     let menuAsideLogin;
     let menuAsideConv;
     let dialogContainer;
 
     // Déclaration fonctions
+
+    //Déclarations fonctions de gestion du DOM + évènements
     function revealAsideLogin() {
         menuAsideLogin.classList.remove("hidden");
     };
@@ -41,6 +48,20 @@
         menuAsideConv.classList.add("hidden");
     };
 
+    function handleKeyPressOnUserInput(event) {
+        if(event.key === 'Enter' && !event.shiftKey) {
+        getDataFromAI(event);
+        };
+    };
+
+    async function autoScrollDialog() {
+        await tick();
+        if (dialogContainer) {
+            dialogContainer.scrollTop = dialogContainer.scrollHeight;
+        }
+    };
+
+    //Fonction de local storage du submit
     function handleTokenSubmit(event) {
         event.preventDefault();
         if (!token) {
@@ -58,27 +79,18 @@
         dialogs = [];
     };
 
-    function handleKeyPressOnUserInput(event) {
-        if(event.key === 'Enter' && !event.shiftKey) {
-        getDataFromAI(event);
-        };
-    };
-
-    async function autoScrollDialog() {
-        await tick();
-        if (dialogContainer) {
-            dialogContainer.scrollTop = dialogContainer.scrollHeight;
-        }
-    };
+    // Fonctions de gestion API et Pocketbase
 
     async function getDataFromAI(event) {
         event.preventDefault();
-        //7. Condition d'attachement à une conversation
+
+        //1. Condition d'attachement à une conversation
         if (!selectedDialogId) {
             alert("Sélectionne une conversation d'abord !");
             return;
         };
-        
+
+        //2. Création d'une variable intégrant l'histoique des messages envoyés
         const messages = [
             { role: "system", content: "Tu es un assistant utile." },
             ...dialogs.flatMap((dialog) => [
@@ -87,7 +99,8 @@
             ]),
             { role: "user", content: userInputQuestion.text },
         ];
-        // 1. Appel Mistral
+
+        // 3. Appel Mistral
         const response = await fetch(
             "https://api.mistral.ai/v1/chat/completions",
             {
@@ -102,26 +115,24 @@
                 }),
             },
         );
-
         if (!response.ok) {
             alert(`Erreur: ${response.status}`);
             return;
         }
 
-        // 2. Lire la réponse
+        // 4. Lire la réponse
         const data = await response.json();
         console.log("Réponse Mistral:", data);
-
         aiAnswer.text = data.choices[0].message.content;
 
-        // 3. Ajouter localement
+        // 5. Ajouter localement
         dialogs.push({
             question: userInputQuestion.text,
             answer: aiAnswer.text,
         });
 
-        // 4. Sauvegarder dans Pocketbase
-        // 4a. Question utilisateur
+        // 6. Sauvegarder dans Pocketbase
+        // 6a. Question utilisateur
         await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -132,7 +143,7 @@
             }),
         });
 
-        // 4b. Réponse IA
+        // 6b. Réponse IA
         await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -143,7 +154,7 @@
             }),
         });
 
-        // 5. Reset
+        // 7. Reset
         userInputQuestion = {
             text: "",
             is_ai_response: false,
@@ -153,17 +164,18 @@
             is_ai_response: true,
         };
 
-        // 6. Scroll
+        // 8. Scroll
         autoScrollDialog();
-
     };
 
     async function getDialogFromPocketbase(id) {
+        // 1.Appel messages conversation courante depuis pocketbase
         const response = await fetch(
             `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`,
         );
         const data = await response.json();
 
+        // 2.Association des messages en fonction de la provenance via un appairage (respect du style)
         const pairedDialogs = [];
         for (let i = 0; i < data.items.length; i += 2) {
             const userMessage = data.items[i];
@@ -176,8 +188,14 @@
                 });
             }
         }
+
+        // 3.Ajouter localement
         dialogs = pairedDialogs;
+
+        // 4.Attente de la MAJ interface
         await tick();
+
+        // 5.Appel fonction scroll auto
         autoScrollDialog();
     };
 
@@ -186,45 +204,56 @@
         if (!newDialogTitle) {
             return;
         };
+
+        // 1. Sauvegarde dans pocketbase : nouvelle conversation
         await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title: newDialogTitle }),
         });
+
+        // 2.Reset
         newDialogTitle = "";
+
+        // 3.MAJ affichage de toutes les conversations
         await getDialogsFromPocketbase();
     };
 
     async function deleteConversation(id) {
-    // 1. Supprimer tous les messages liés à la conversation
-    const response = await fetch(
-        `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`
-    );
-    const data = await response.json();
+        // 1. Supprimer tous les messages liés à la conversation
+        // 1a.Appel des messages en fonction de l'ID de la conversation liées
+        const response = await fetch(
+            `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`
+        );
+        const data = await response.json();
 
-    for (const item of data.items) {
-        await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records/${item.id}`, {
+        // 1b. Effacer chaque message de la réponse précedente
+        for (const item of data.items) {
+            await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records/${item.id}`, {
+                method: "DELETE",
+            });
+        }
+
+        // 2. Supprimer la conversation elle-même
+        await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
             method: "DELETE",
         });
-    }
 
-    // 2. Supprimer la conversation elle-même
-    await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
-        method: "DELETE",
-    });
-
-    // 3. MAJ locale
-    allDialogs = allDialogs.filter((conv) => conv.id !== id);
-    if (selectedDialogId === id) {
-        dialogs = [];
-        selectedDialogId = null;
-    }
-};
+        // 3. Ajouter localement avec un tri en fonction de l'ID
+        allDialogs = allDialogs.filter((conv) => conv.id !== id);
+        if (selectedDialogId === id) {
+            dialogs = [];
+            selectedDialogId = null;
+        }
+    };
 
 
     async function getDialogsFromPocketbase() {
+        // 1. Récupérer toutes les conversations depuis pocketbase
         const response = await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records");
         const data = await response.json();
+
+        // 2.Ajouter localement
         allDialogs = data.items;
     };
 
@@ -307,7 +336,7 @@
                 <div class="dialog-answerText"><Markdown md={dialog.answer}/></div>
             {/each}
         {:else}
-            <p class="dialog-container__error">Sélectionner une conversation pour afficher les messages</p>
+            <div class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</div>
         {/if}
     </div>
 
