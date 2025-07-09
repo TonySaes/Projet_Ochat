@@ -44,4 +44,4 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - gestion de l'affichage au rechargement des messages (sélection de conversation obligatoire)
 - suppression des messages concomitemment à la suppression de la conversation dans pocketbase
 - Commentaires explicatifs sur le script
-- Ajout Icone via Iconify
+- Ajout Icones via Iconify
