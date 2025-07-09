@@ -27,19 +27,19 @@
     // Déclaration fonctions
     function revealAsideLogin() {
         menuAsideLogin.classList.remove("hidden");
-    }
+    };
 
     function revealAsideConv() {
         menuAsideConv.classList.remove("hidden");
-    }
+    };
 
     function closeAsideLogin() {
         menuAsideLogin.classList.add("hidden");
-    }
+    };
 
     function closeAsideConv() {
         menuAsideConv.classList.add("hidden");
-    }
+    };
 
     function handleTokenSubmit(event) {
         event.preventDefault();
@@ -50,20 +50,26 @@
         localStorage.setItem("token", token);
         closeAsideLogin();
         token = localStorage.getItem("token");
-    }
+    };
 
     function handleLogoffButton() {
         localStorage.removeItem("token");
         token = "";
         dialogs = [];
-    }
+    };
+
+    function handleKeyPressOnUserInput(event) {
+        if(event.key === 'Enter' && !event.shiftKey) {
+        getDataFromAI(event);
+        };
+    };
 
     async function autoScrollDialog() {
         await tick();
         if (dialogContainer) {
             dialogContainer.scrollTop = dialogContainer.scrollHeight;
         }
-    }
+    };
 
     async function getDataFromAI(event) {
         event.preventDefault();
@@ -152,9 +158,9 @@
 
     };
 
-    async function getDialogFromPocketbase() {
+    async function getDialogFromPocketbase(id) {
         const response = await fetch(
-            "http://127.0.0.1:8090/api/collections/post_AI/records",
+            `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`,
         );
         const data = await response.json();
 
@@ -208,23 +214,11 @@
 
     async function selectConversation(id) {
         selectedDialogId = id;
-
-        const response = await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`);
-        const data = await response.json();
-
-        const pairedDialogs = [];
-        for (let i = 0; i < data.items.length; i += 2) {
-            pairedDialogs.push({
-                question: data.items[i]?.text,
-                answer: data.items[i + 1]?.text,
-            });
-        }
-        dialogs = pairedDialogs;
+        await getDialogFromPocketbase(id);
         closeAsideConv();
     };
 
     onMount(async () => {
-        await getDialogFromPocketbase();
         await  getDialogsFromPocketbase();
     });
 </script>
@@ -291,10 +285,14 @@
     </header>
 
     <div class="dialog-container" bind:this={dialogContainer}>
-        {#each dialogs as dialog}
-            <div class="dialog-userText"><Markdown md={dialog.question}/></div>
-            <div class="dialog-answerText"><Markdown md={dialog.answer}/></div>
-        {/each}
+        {#if selectedDialogId}
+            {#each dialogs as dialog}
+                <div class="dialog-userText"><Markdown md={dialog.question}/></div>
+                <div class="dialog-answerText"><Markdown md={dialog.answer}/></div>
+            {/each}
+        {:else}
+            <p class="dialog-container__error">Sélectionner une conversation pour afficher les messages</p>
+        {/if}
     </div>
 
     <form action="" class="dialog-userQuestion__form" onsubmit={getDataFromAI}>
@@ -304,6 +302,7 @@
             placeholder="Poser une question"
             bind:value={userInputQuestion.text}
             disabled={!token}
+            onkeypress={handleKeyPressOnUserInput}
         ></textarea>
         <button
             type="submit"
@@ -375,11 +374,11 @@
         padding: 1rem;
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
         gap: 2rem;
         width: 100%;
     }
     .dialog-userText {
+        align-self: flex-end;
         width: 50%;
         background-color: rgba(237, 81, 125, 0.717);
         padding: 1rem;
@@ -389,6 +388,15 @@
         width: 100%;
         background-color: rgba(83, 83, 250, 0.687);
         padding: 1rem;
+        border-radius: 5px;
+    }
+    .dialog-container__error {
+        align-self: center;
+        margin-top: 10rem;
+        padding: 1rem;
+        text-transform: uppercase;
+        background-color: rgba(237, 81, 125, 0.717);
+        color: white;
         border-radius: 5px;
     }
 
