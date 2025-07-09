@@ -196,15 +196,31 @@
     };
 
     async function deleteConversation(id) {
-        await fetch(`http://127.0.0.1:8090/api/collections/dialog_api/records/${id}`, {
-            method: "DELETE"
+    // 1. Supprimer tous les messages liés à la conversation
+    const response = await fetch(
+        `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`
+    );
+    const data = await response.json();
+
+    for (const item of data.items) {
+        await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records/${item.id}`, {
+            method: "DELETE",
         });
-        allDialogs = allDialogs.filter((conv) => conv.id !== id);
-        if (selectedDialogId === id) {
-            dialogs = [];
-            selectedDialogId = null;
-        };
-    };
+    }
+
+    // 2. Supprimer la conversation elle-même
+    await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
+        method: "DELETE",
+    });
+
+    // 3. MAJ locale
+    allDialogs = allDialogs.filter((conv) => conv.id !== id);
+    if (selectedDialogId === id) {
+        dialogs = [];
+        selectedDialogId = null;
+    }
+};
+
 
     async function getDialogsFromPocketbase() {
         const response = await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records");
