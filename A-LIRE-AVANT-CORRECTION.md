@@ -37,3 +37,10 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - ajout d'une alerte pour la sélection obligatoire d'une conversation
 - projet global fonctionnel
 - TODO : Mise en évidence de la conversation sélectionnée,intégration des composants et factorisation JS (si possible), Mise en variable CSS, Commentaire plus complet.
+
+### Jour 3
+
+- ajout de la fonction de handleKeyPress (correction débrief j2)
+- gestion de l'affichage au rechargement des messages (sélection de conversation obligatoire)
+- suppression des messages concomitemment à la suppression de la conversation dans pocketbase
+- 
