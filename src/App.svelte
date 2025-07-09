@@ -29,6 +29,7 @@
     let menuAsideLogin;
     let menuAsideConv;
     let dialogContainer;
+    let loading = $state(false)
 
     // Déclaration fonctions
 
@@ -84,14 +85,14 @@
 
     async function getDataFromAI(event) {
         event.preventDefault();
-
+        loading = true;
         //1. Condition d'attachement à une conversation
         if (!selectedDialogId) {
             alert("Sélectionne une conversation d'abord !");
             return;
         };
-
-        //2. Création d'une variable intégrant l'histoique des messages envoyés
+        
+        //2. Création d'une variable intégrant l'historique des messages envoyés
         const messages = [
             { role: "system", content: "Tu es un assistant utile." },
             ...dialogs.flatMap((dialog) => [
@@ -116,6 +117,7 @@
                 }),
             },
         );
+        loading = false
         if (!response.ok) {
             alert(`Erreur: ${response.status}`);
             return;
@@ -291,7 +293,7 @@
         />
         <button
             type="submit"
-            class="navbar-addItems"
+            class="navbar-addItems__button"
             aria-label="Ajouter une nouvelle conversation"
         >
             <Icon icon="fluent:chat-add-48-filled" width="48" height="48"/>
@@ -353,7 +355,11 @@
             <p class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</p>
         {/if}
     </div>
-
+    {#if loading}
+        <div class="loading-indicator">
+            <Icon icon="line-md:loading-loop" width="30" height="30" />
+        </div>
+    {/if}
     <form action="" class="dialog-userQuestion__form" onsubmit={getDataFromAI}>
         <textarea
             name="userQuestion"
@@ -369,7 +375,7 @@
             class="dialog-userQuestion__button"
             aria-label="Envoyer la question"
             disabled={!token}>
-            <Icon icon="bi:send-fill" width="40" height="40" />
+            <Icon icon="bi:send-fill" width="26" height="26" />
         </button>
     </form>
 </main>
@@ -456,11 +462,15 @@
     }
     .dialog-container__error {
         align-self: center;
+        text-align: center;
         margin-top: 10rem;
         text-transform: uppercase;
         text-shadow: rgb(224, 60, 60) 1px 0 10px;
     }
-
+    .loading-indicator {
+        align-self: center;
+        padding: 0.5rem;
+    }
     /* Gestion formulaire dialogue */
     .dialog-userQuestion__form {
         display: flex;
@@ -468,7 +478,7 @@
         padding: 1rem;
     }
     #userQuestion {
-        width: 95%;
+        width: 90%;
         height: 5rem;
         text-align: center;
         border-radius: 5px 0 0 5px;
@@ -476,7 +486,7 @@
     }
     .dialog-userQuestion__button {
         border-radius: 0 5px 5px 0;
-        width: 5%;
+        width: 10%;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -487,7 +497,7 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
-        min-height: 100vh;
+        height: 100vh;
         width: 80%;
         gap: 1rem;
         padding: 1rem;
@@ -501,22 +511,26 @@
     .navbar-addItems__form {
         display: flex;
         width: 100%;
-        gap: 1rem;
     }
     #navbar-addItem__input {
         width: 100%;
         text-align: center;
+        border-radius: 5px 0 0 5px;
+    }
+    .navbar-addItems__button {
+        border-radius: 0 5px 5px 0;
     }
     .navbar-items__container {
         display: flex;
         flex-direction: column;
         gap: 1rem;
         width: 100%;
+        overflow-y: auto;
     }
     .item-bloc {
         display: flex;
         gap: 1rem;
-        width: 50%;
+        width: 90%;
         align-self: center;
     }
     .item-bloc__item {
