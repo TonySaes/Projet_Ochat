@@ -43,4 +43,5 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - ajout de la fonction de handleKeyPress (correction débrief j2)
 - gestion de l'affichage au rechargement des messages (sélection de conversation obligatoire)
 - suppression des messages concomitemment à la suppression de la conversation dans pocketbase
-- 
+- Commentaires explicatifs sur le script
+-  

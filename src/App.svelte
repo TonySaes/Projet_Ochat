@@ -2,6 +2,7 @@
     // import
     import { onMount, tick } from "svelte";
     import Markdown from "svelte-exmarkdown";
+    import Icon from '@iconify/svelte';
 
     // Décalaration Etat et Variables
 
@@ -275,8 +276,9 @@
             type="button"
             class="close-button"
             aria-label="Fermer le menu"
-            onclick={closeAsideConv}>X</button
-        >
+            onclick={closeAsideConv}>
+            <Icon icon="mage:tag-cross-fill" width="24" height="24"  style="color: #fff" />
+        </button>
     </div>
     <form action="" class="navbar-addItems__form" onsubmit={createConversation}>
         <input
@@ -438,11 +440,8 @@
     .dialog-container__error {
         align-self: center;
         margin-top: 10rem;
-        padding: 1rem;
         text-transform: uppercase;
-        background-color: rgba(237, 81, 125, 0.717);
-        color: white;
-        border-radius: 5px;
+        text-shadow: rgb(224, 60, 60) 1px 0 10px;
     }
 
     /* Gestion formulaire dialogue */
