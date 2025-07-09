@@ -276,8 +276,9 @@
             type="button"
             class="close-button"
             aria-label="Fermer le menu"
-            onclick={closeAsideConv}>
-            <Icon icon="mage:tag-cross-fill" width="24" height="24"  style="color: #fff" />
+            onclick={closeAsideConv}
+        >
+            <Icon icon="mage:tag-cross-fill" width="24" height="24" />
         </button>
     </div>
     <form action="" class="navbar-addItems__form" onsubmit={createConversation}>
@@ -291,8 +292,10 @@
         <button
             type="submit"
             class="navbar-addItems"
-            aria-label="Ajouter une nouvelle conversation">Valider</button
+            aria-label="Ajouter une nouvelle conversation"
         >
+            <Icon icon="fluent:chat-add-48-filled" width="48" height="48"/>
+        </button>
     </form>
 
     <div class="navbar-items__container">
@@ -301,13 +304,16 @@
                 <button
                     type="button"
                     class="item-bloc__item"
-                    aria-label="Sélectionner la conversation" onclick={() => selectConversation(dialog.id)}>{dialog.title}</button
+                    aria-label="Sélectionner la conversation" onclick={() => selectConversation(dialog.id)}
                 >
+                    {dialog.title}
+                </button>
                 <button
-                    type="button"
-                    class="item-bloc__delete"
-                    aria-label="Supprimer la conversation" onclick={() => deleteConversation(dialog.id)}>X</button
-                >
+                type="button"
+                class="item-bloc__delete"
+                aria-label="Supprimer la conversation" onclick={() => deleteConversation(dialog.id)}>
+                    <Icon icon="mage:box-cross-fill" width="24" height="24" />
+                </button>
             </div>
         {/each}
     </div>
@@ -316,17 +322,19 @@
     <header class="header-container">
         <div class="header-menu">
             <button
-                type="button"
-                class="header-menu__conversation"
-                aria-label="Ouvrir le menu conversation"
-                onclick={revealAsideConv}>Menu</button
-            >
+            type="button"
+            class="header-menu__conversation"
+            aria-label="Ouvrir le menu conversation"
+            onclick={revealAsideConv}>
+                <Icon icon="material-symbols:menu-rounded" width="24" height="24" />
+            </button>
             <button
-                type="button"
-                class="header-menu__login"
-                aria-label="Ouvrir le menu Login"
-                onclick={revealAsideLogin}>Login</button
-            >
+            type="button"
+            class="header-menu__login"
+            aria-label="Ouvrir le menu Login"
+            onclick={revealAsideLogin}>
+                <Icon icon="streamline-ultimate:login-key" width="24" height="24" />
+            </button>
         </div>
         <h1 class="header-title">O'chat - Posez votre question :</h1>
     </header>
@@ -334,11 +342,15 @@
     <div class="dialog-container" bind:this={dialogContainer}>
         {#if selectedDialogId}
             {#each dialogs as dialog}
-                <div class="dialog-userText"><Markdown md={dialog.question}/></div>
-                <div class="dialog-answerText"><Markdown md={dialog.answer}/></div>
+                <div class="dialog-userText">
+                    <Markdown md={dialog.question}/>
+                </div>
+                <div class="dialog-answerText">
+                    <Markdown md={dialog.answer}/>
+                </div>
             {/each}
         {:else}
-            <div class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</div>
+            <p class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</p>
         {/if}
     </div>
 
@@ -350,13 +362,15 @@
             bind:value={userInputQuestion.text}
             disabled={!token}
             onkeypress={handleKeyPressOnUserInput}
-        ></textarea>
+        >
+        </textarea>
         <button
             type="submit"
             class="dialog-userQuestion__button"
             aria-label="Envoyer la question"
-            disabled={!token}>Envoyer</button
-        >
+            disabled={!token}>
+            <Icon icon="bi:send-fill" width="40" height="40" />
+        </button>
     </form>
 </main>
 <aside class="login-container hidden" bind:this={menuAsideLogin}>
@@ -364,8 +378,9 @@
         type="button"
         class="close-button"
         aria-label="Fermer le menu Login"
-        onclick={closeAsideLogin}>X</button
-    >
+        onclick={closeAsideLogin}>
+        <Icon icon="mage:tag-cross-fill" width="24" height="24" />
+    </button>
     <form action="" class="login-form" onsubmit={handleTokenSubmit}>
         <label for="apiKey">Clé API</label>
         <input type="text" name="apiKey" id="apiKey" bind:value={token} />
@@ -382,8 +397,10 @@
         type="button"
         class="logoff-button"
         aria-label="Déconnexion"
-        onclick={handleLogoffButton}>Déconnexion</button
+        onclick={handleLogoffButton}
     >
+        <Icon icon="ri:logout-box-r-line" width="24" height="24" />
+    </button>
 </aside>
 
 <style>
@@ -447,14 +464,22 @@
     /* Gestion formulaire dialogue */
     .dialog-userQuestion__form {
         display: flex;
-        gap: 1rem;
         width: 100%;
         padding: 1rem;
     }
     #userQuestion {
-        width: 100%;
+        width: 95%;
         height: 5rem;
         text-align: center;
+        border-radius: 5px 0 0 5px;
+        resize: none;
+    }
+    .dialog-userQuestion__button {
+        border-radius: 0 5px 5px 0;
+        width: 5%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 
     /* Gestion aside conversation */
