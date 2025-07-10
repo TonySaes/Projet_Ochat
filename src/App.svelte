@@ -1,8 +1,6 @@
 <script>
-    // import
+    // imports
     import { onMount, tick } from "svelte";
-    import Markdown from "svelte-exmarkdown";
-    import Icon from '@iconify/svelte';
     import HeaderApp from "./components/HeaderApp.svelte";
     import AsideLogin from "./components/AsideLogin.svelte";
     import UserInputQuestion from "./components/UserInputQuestion.svelte";
@@ -12,7 +10,6 @@
     import AsideConvList from "./components/AsideConvList.svelte";
 
     // Décalaration Etat et Variables
-
 
     //Déclaration état pour gestion APIKey Mistral
     let token = $state(localStorage.getItem("token"));
@@ -44,7 +41,6 @@
      function revealAsideLogin() {
         showAsideLogin=true;
     };
-    
     function closeAsideLogin() {
         showAsideLogin=false;
     };
@@ -52,7 +48,6 @@
     function revealAsideConv() {
         showAsideConv.classList.remove('hidden');
     };
-
     function closeAsideConv() {
         showAsideConv.classList.add('hidden')
     };
@@ -70,7 +65,7 @@
         }
     };
 
-    //Fonction de local storage du submit
+    //Fonction de local storage du submittoken
     function handleTokenSubmit(event,newToken) {
         event.preventDefault();
         if (!newToken) {
@@ -89,18 +84,16 @@
         dialogs = [];
     };
 
-    // Fonctions de gestion API et Pocketbase
-
+    // Fonctions de gestion APIMistral et Pocketbase
     async function getDataFromAI(event) {
         event.preventDefault();
         loading = true;
-        //1. Condition d'attachement à une conversation
+        // 1. Condition d'attachement à une conversation
         if (!selectedDialogId) {
             alert("Sélectionne une conversation d'abord !");
             return;
         };
-        
-        //2. Création d'une variable intégrant l'historique des messages envoyés
+        // 2. Création d'une variable intégrant l'historique des messages envoyés
         const messages = [
             { role: "system", content: "Tu es un assistant utile." },
             ...dialogs.flatMap((dialog) => [
@@ -109,7 +102,6 @@
             ]),
             { role: "user", content: userInputQuestion.text },
         ];
-
         // 3. Appel Mistral
         const response = await fetch(
             "https://api.mistral.ai/v1/chat/completions",
@@ -130,18 +122,15 @@
             alert(`Erreur: ${response.status}`);
             return;
         }
-
         // 4. Lire la réponse
         const data = await response.json();
         console.log("Réponse Mistral:", data);
         aiAnswer.text = data.choices[0].message.content;
-
         // 5. Ajouter localement
         dialogs.push({
             question: userInputQuestion.text,
             answer: aiAnswer.text,
         });
-
         // 6. Sauvegarder dans Pocketbase
         // 6a. Question utilisateur
         await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
@@ -153,7 +142,6 @@
                 conversation: selectedDialogId,
             }),
         });
-
         // 6b. Réponse IA
         await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
             method: "POST",
@@ -164,7 +152,6 @@
                 conversation: selectedDialogId,
             }),
         });
-
         // 7. Reset
         userInputQuestion = {
             text: "",
@@ -174,7 +161,6 @@
             text: "",
             is_ai_response: true,
         };
-
         // 8. Scroll
         autoScrollDialog();
     };
@@ -185,13 +171,11 @@
             `http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${id}")`,
         );
         const data = await response.json();
-
         // 2.Association des messages en fonction de la provenance via un appairage (respect du style)
         const pairedDialogs = [];
         for (let i = 0; i < data.items.length; i += 2) {
             const userMessage = data.items[i];
             const aiMessage = data.items[i + 1];
-
             if (userMessage && aiMessage) {
                 pairedDialogs.push({
                     question: userMessage.text,
@@ -199,13 +183,10 @@
                 });
             }
         }
-
         // 3.Ajouter localement
         dialogs = pairedDialogs;
-
         // 4.Attente de la MAJ interface
         await tick();
-
         // 5.Appel fonction scroll auto
         autoScrollDialog();
     };
@@ -215,17 +196,14 @@
         if (!newDialogTitle) {
             return;
         };
-
         // 1. Sauvegarde dans pocketbase : nouvelle conversation
         await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title: newDialogTitle }),
         });
-
         // 2.Reset
         newDialogTitle = "";
-
         // 3.MAJ affichage de toutes les conversations
         await getDialogsFromPocketbase();
     };
@@ -237,19 +215,16 @@
             `http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${id}")`
         );
         const data = await response.json();
-
         // 1b. Effacer chaque message de la réponse précedente
         for (const item of data.items) {
             await fetch(`http://127.0.0.1:8090/api/collections/posts_api/records/${item.id}`, {
                 method: "DELETE",
             });
         }
-
         // 2. Supprimer la conversation elle-même
         await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
             method: "DELETE",
         });
-
         // 3. Ajouter localement avec un tri en fonction de l'ID
         allDialogs = allDialogs.filter((conv) => conv.id !== id);
         if (selectedDialogId === id) {
@@ -258,12 +233,10 @@
         }
     };
 
-
     async function getDialogsFromPocketbase() {
         // 1. Récupérer toutes les conversations depuis pocketbase
         const response = await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records");
         const data = await response.json();
-
         // 2.Ajouter localement
         allDialogs = data.items;
     };
@@ -277,7 +250,6 @@
     onMount(async () => {
         await  getDialogsFromPocketbase();
     });
-    
 </script>
 
 <aside class="navbar-container hidden"bind:this={showAsideConv}>
@@ -293,6 +265,7 @@
         {deleteConversation}
     />
 </aside>
+
 <main class="app-main__container">
     <HeaderApp 
         showConv={revealAsideConv}
@@ -311,6 +284,7 @@
         {handleKeyPressOnUserInput}
     />
 </main>
+
 <AsideLogin
   token={token}
   handleTokenSubmit={handleTokenSubmit}
@@ -318,7 +292,6 @@
   show={showAsideLogin}
   onClose={closeAsideLogin}
 />
-
 
 <style>
     /* Gestion main */
