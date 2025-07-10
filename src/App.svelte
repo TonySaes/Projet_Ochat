@@ -7,6 +7,8 @@
     import AsideLogin from "./components/AsideLogin.svelte";
     import UserInputQuestion from "./components/UserInputQuestion.svelte";
     import CurrentDialog from "./components/CurrentDialog.svelte";
+    import AsideConvHeader from "./components/AsideConvHeader.svelte";
+    import AsideConvForm from "./components/AsideConvForm.svelte";
 
     // Décalaration Etat et Variables
 
@@ -278,33 +280,11 @@
 </script>
 
 <aside class="navbar-container hidden"bind:this={showAsideConv}>
-    <div class="navbar-header">
-        <h2 class="navbar-title">Mes conversations</h2>
-        <button
-            type="button"
-            class="close-button"
-            aria-label="Fermer le menu"
-            onclick={closeAsideConv}
-        >
-            <Icon icon="mage:tag-cross-fill" width="24" height="24" />
-        </button>
-    </div>
-    <form action="" class="navbar-addItems__form" onsubmit={createConversation}>
-        <input
-            type="text"
-            name="navbar-addItem__input"
-            id="navbar-addItem__input"
-            placeholder="Nouvelle conversation"
-            bind:value={newDialogTitle}
-        />
-        <button
-            type="submit"
-            class="navbar-addItems__button"
-            aria-label="Ajouter une nouvelle conversation"
-        >
-            <Icon icon="fluent:chat-add-48-filled" width="48" height="48"/>
-        </button>
-    </form>
+    <AsideConvHeader {closeAsideConv}/>
+    <AsideConvForm 
+        {createConversation}
+        bind:newDialogTitle
+    />
 
     <div class="navbar-items__container">
         {#each allDialogs as dialog}
@@ -382,21 +362,8 @@
         z-index: 2;
         position: absolute;
     }
-    .navbar-title {
-        text-align: center;
-    }
-    .navbar-addItems__form {
-        display: flex;
-        width: 100%;
-    }
-    #navbar-addItem__input {
-        width: 100%;
-        text-align: center;
-        border-radius: 5px 0 0 5px;
-    }
-    .navbar-addItems__button {
-        border-radius: 0 5px 5px 0;
-    }
+    
+   
     .navbar-items__container {
         display: flex;
         flex-direction: column;
@@ -419,23 +386,9 @@
     .item-bloc__delete:hover {
         background-color: rgb(135, 35, 35);
     }
-    .navbar-header {
-        display: flex;
-        justify-content: space-between;
-    }
+    
     .hidden {
         display: none;
-    }
-    .close-button {
-        background-color: rgb(224, 60, 60);
-        height: 2rem;
-        width: 2rem;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    .close-button:hover {
-        background-color: rgb(135, 35, 35);
     }
     .selected {
         border: 2px solid white;
