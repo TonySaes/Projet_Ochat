@@ -34,6 +34,7 @@ let { allDialogs, selectConversation, selectedDialogId, deleteConversation }=$pr
     }
     .item-bloc {
         display: flex;
+        justify-content: space-between;
         gap: 1rem;
         width: 90%;
         align-self: center;

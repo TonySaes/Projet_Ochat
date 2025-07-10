@@ -102,6 +102,7 @@
             const newConv = await response.json();
             selectedDialogId = newConv.id;
             await getDialogsFromPocketbase();
+            newDialogTitle='Nouvelle conversation';
         };
         // 2.Vérifications pour update de titre (pocketbase)
         const pbResponse = await fetch(`http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${selectedDialogId}")`);
@@ -111,8 +112,9 @@
             const generatedTitle = await generateTitleFromAI(userInputQuestion.text);
             await updateConversationTitle(selectedDialogId, generatedTitle);
             await getDialogsFromPocketbase();
+            newDialogTitle='Nouvelle conversation';
         };
-        // 2. Création d'une variable intégrant l'historique des messages envoyés
+        // 3. Création d'une variable intégrant l'historique des messages envoyés
         const messages = [
             { role: "system", content: "Tu es un assistant pour un étudiant dans une formation de développeur web et web mobile." },
             ...dialogs.flatMap((dialog) => [
@@ -121,7 +123,7 @@
             ]),
             { role: "user", content: userInputQuestion.text },
         ];
-        // 3. Appel Mistral
+        // 4. Appel Mistral
         const response = await fetch(
             "https://api.mistral.ai/v1/chat/completions",
             {
@@ -141,17 +143,17 @@
             alert(`Erreur: ${response.status}`);
             return;
         }
-        // 4. Lire la réponse
+        // 5. Lire la réponse
         const data = await response.json();
         console.log("Réponse Mistral:", data);
         aiAnswer.text = data.choices[0].message.content;
-        // 5. Ajouter localement
+        // 6. Ajouter localement
         dialogs.push({
             question: userInputQuestion.text,
             answer: aiAnswer.text,
         });
-        // 6. Sauvegarder dans Pocketbase
-        // 6a. Question utilisateur
+        // 7. Sauvegarder dans Pocketbase
+        // 8a. Question utilisateur
         await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -161,7 +163,7 @@
                 conversation: selectedDialogId,
             }),
         });
-        // 6b. Réponse IA
+        // 8b. Réponse IA
         await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -171,7 +173,7 @@
                 conversation: selectedDialogId,
             }),
         });
-        // 7. Reset
+        // 9. Reset
         userInputQuestion = {
             text: "",
             is_ai_response: false,
@@ -180,7 +182,7 @@
             text: "",
             is_ai_response: true,
         };
-        // 8. Scroll
+        // 10. Scroll
         autoScrollDialog();
     };
 
@@ -244,7 +246,7 @@
     };
 
     async function updateConversationTitle(id, newTitle) {
-        const response = await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
+            await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title: newTitle }),
