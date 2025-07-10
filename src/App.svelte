@@ -202,8 +202,8 @@
                     question: userMessage.text,
                     answer: aiMessage.text,
                 });
-            }
-        }
+            };
+        };
         // 3.Ajouter localement
         dialogs = pairedDialogs;
         // 4.Attente de la MAJ interface

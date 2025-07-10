@@ -51,3 +51,6 @@ Mettre en place une application de communication avec une LLM. L'application dev
 ### Jour 4
 
 - ajout de tous les composants et intégration dans le fichier App.svelte
+- ajout de fonctionnalité de MAJ et création auto de titres de conversation
+- Ajustements CSS
+- Essai toast non fonctionnel
