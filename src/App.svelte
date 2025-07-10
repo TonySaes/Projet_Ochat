@@ -217,7 +217,7 @@
         const messages = [
             {
                 role: "system",
-                content: `Tu es un assistant. Génére un titre court (3 à 4 mots max), clair et représentatif à partir du message utilisateur ci-dessous. Ne donne rien d'autre que le titre brut, sans guillemets.`,
+                content: `Tu es un assistant. Génére un titre court (3 à 4 mots max), clair et représentatif à partir du message utilisateur ci-dessous. Ne donne rien d'autre que le titre brut, sans guillemets. Et en Français`,
             },
             { role: "user", content: userText }
         ];
