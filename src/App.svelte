@@ -6,6 +6,7 @@
     import HeaderApp from "./components/HeaderApp.svelte";
     import AsideLogin from "./components/AsideLogin.svelte";
     import UserInputQuestion from "./components/UserInputQuestion.svelte";
+    import CurrentDialog from "./components/CurrentDialog.svelte";
 
     // Décalaration Etat et Variables
 
@@ -31,7 +32,7 @@
     //Déclaration variables pour gestion du DOM + évènements
     let showAsideLogin = $state(false);
     let showAsideConv;
-    let dialogContainer;
+    let dialogContainer = $state(null);
     let loading = $state(false)
 
     // Déclaration fonctions
@@ -332,26 +333,13 @@
         showConv={revealAsideConv}
         showLogin={revealAsideLogin}
     />
-
-    <div class="dialog-container" bind:this={dialogContainer}>
-        {#if selectedDialogId}
-            {#each dialogs as dialog}
-                <div class="dialog-userText">
-                    <Markdown md={dialog.question}/>
-                </div>
-                <div class="dialog-answerText">
-                    <Markdown md={dialog.answer}/>
-                </div>
-            {/each}
-        {:else}
-            <p class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</p>
-        {/if}
-    </div>
-    {#if loading}
-        <div class="loading-indicator">
-            <Icon icon="line-md:loading-loop" width="30" height="30" />
-        </div>
-    {/if}
+    <CurrentDialog
+        bind:dialogContainer
+        {selectedDialogId}
+        {dialogs}
+        {loading}
+    />
+   
    <UserInputQuestion
         {getDataFromAI}
         bind:userInputQuestion = {userInputQuestion.text}
@@ -376,39 +364,6 @@
         height: 100vh;
         overflow: hidden;
         width: 100%;
-    }
-    .dialog-container {
-        flex: 1 1 auto;
-        overflow-y: auto;
-        padding: 1rem;
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-        width: 100%;
-    }
-    .dialog-userText {
-        align-self: flex-end;
-        width: 50%;
-        background-color: rgba(237, 81, 125, 0.717);
-        padding: 1rem;
-        border-radius: 5px;
-    }
-    .dialog-answerText {
-        width: 100%;
-        background-color: rgba(83, 83, 250, 0.687);
-        padding: 1rem;
-        border-radius: 5px;
-    }
-    .dialog-container__error {
-        align-self: center;
-        text-align: center;
-        margin-top: 10rem;
-        text-transform: uppercase;
-        text-shadow: rgb(224, 60, 60) 1px 0 10px;
-    }
-    .loading-indicator {
-        align-self: center;
-        padding: 0.5rem;
     }
     /* Gestion formulaire dialogue */
    
