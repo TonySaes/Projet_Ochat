@@ -5,7 +5,6 @@
     import Icon from '@iconify/svelte';
     import HeaderApp from "./components/HeaderApp.svelte";
     import AsideLogin from "./components/AsideLogin.svelte";
-    import AsideConversations from "./components/AsideConversations.svelte"
 
     // Décalaration Etat et Variables
 
@@ -141,7 +140,7 @@
 
         // 6. Sauvegarder dans Pocketbase
         // 6a. Question utilisateur
-        await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
+        await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -152,7 +151,7 @@
         });
 
         // 6b. Réponse IA
-        await fetch("http://127.0.0.1:8090/api/collections/post_AI/records", {
+        await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -179,7 +178,7 @@
     async function getDialogFromPocketbase(id) {
         // 1.Appel messages conversation courante depuis pocketbase
         const response = await fetch(
-            `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`,
+            `http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${id}")`,
         );
         const data = await response.json();
 
@@ -231,13 +230,13 @@
         // 1. Supprimer tous les messages liés à la conversation
         // 1a.Appel des messages en fonction de l'ID de la conversation liées
         const response = await fetch(
-            `http://127.0.0.1:8090/api/collections/post_AI/records?filter=(conversation="${id}")`
+            `http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${id}")`
         );
         const data = await response.json();
 
         // 1b. Effacer chaque message de la réponse précedente
         for (const item of data.items) {
-            await fetch(`http://127.0.0.1:8090/api/collections/post_AI/records/${item.id}`, {
+            await fetch(`http://127.0.0.1:8090/api/collections/posts_api/records/${item.id}`, {
                 method: "DELETE",
             });
         }
@@ -268,6 +267,7 @@
     async function selectConversation(id) {
         selectedDialogId = id;
         await getDialogFromPocketbase(id);
+        closeAsideConv();
     };
 
     onMount(async () => {
