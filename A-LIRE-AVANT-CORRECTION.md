@@ -47,3 +47,7 @@ Mettre en place une application de communication avec une LLM. L'application dev
 - Ajout Icones via Iconify
 - Ajout class selected pour la conversation choisie
 - TODO : intégration des composants
+
+### Jour 4
+
+- ajout de tous les composants et intégration dans le fichier App.svelte
