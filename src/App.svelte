@@ -9,6 +9,7 @@
     import CurrentDialog from "./components/CurrentDialog.svelte";
     import AsideConvHeader from "./components/AsideConvHeader.svelte";
     import AsideConvForm from "./components/AsideConvForm.svelte";
+    import AsideConvList from "./components/AsideConvList.svelte";
 
     // Décalaration Etat et Variables
 
@@ -285,29 +286,13 @@
         {createConversation}
         bind:newDialogTitle
     />
-
-    <div class="navbar-items__container">
-        {#each allDialogs as dialog}
-            <div class="item-bloc">
-                <button
-                    type="button"
-                    aria-label="Sélectionner la conversation" 
-                    onclick={() => selectConversation(dialog.id)}
-                    class="item-bloc__item { selectedDialogId === dialog.id ? 'selected' : '' }"
-                >
-                    {dialog.title}
-                </button>
-                <button
-                type="button"
-                class="item-bloc__delete"
-                aria-label="Supprimer la conversation" onclick={() => deleteConversation(dialog.id)}>
-                    <Icon icon="mage:box-cross-fill" width="24" height="24" />
-                </button>
-            </div>
-        {/each}
-    </div>
+    <AsideConvList
+        {allDialogs}
+        {selectConversation}
+        {selectedDialogId}
+        {deleteConversation}
+    />
 </aside>
-
 <main class="app-main__container">
     <HeaderApp 
         showConv={revealAsideConv}
@@ -319,7 +304,6 @@
         {dialogs}
         {loading}
     />
-   
    <UserInputQuestion
         {getDataFromAI}
         bind:userInputQuestion = {userInputQuestion.text}
@@ -345,11 +329,8 @@
         overflow: hidden;
         width: 100%;
     }
-    /* Gestion formulaire dialogue */
-   
 
     /* Gestion Aside Conv */
-
     .navbar-container {
         display: flex;
         flex-direction: column;
@@ -362,35 +343,7 @@
         z-index: 2;
         position: absolute;
     }
-    
-   
-    .navbar-items__container {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        width: 100%;
-        overflow-y: auto;
-    }
-    .item-bloc {
-        display: flex;
-        gap: 1rem;
-        width: 90%;
-        align-self: center;
-    }
-    .item-bloc__item {
-        width: 90%;
-    }
-    .item-bloc__delete {
-        background-color: rgb(224, 60, 60);
-    }
-    .item-bloc__delete:hover {
-        background-color: rgb(135, 35, 35);
-    }
-    
-    .hidden {
+     .hidden {
         display: none;
-    }
-    .selected {
-        border: 2px solid white;
     }
 </style>
