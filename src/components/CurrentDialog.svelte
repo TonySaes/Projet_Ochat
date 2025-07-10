@@ -15,7 +15,7 @@ let { dialogContainer=$bindable(), selectedDialogId, dialogs, loading }=$props()
                 </div>
             {/each}
         {:else}
-            <p class="dialog-container__error">Commencer par vous connecter puis sélectionner une conversation pour afficher les messages</p>
+            <p class="dialog-container__error">Commencer par vous connecter puis profitez!!</p>
         {/if}
     </div>
     {#if loading}

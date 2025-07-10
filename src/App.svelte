@@ -17,7 +17,7 @@
     //Déclaration états pour gestion des conversations
     let allDialogs = $state([]);
     let selectedDialogId = $state(null);
-    let newDialogTitle = $state('');
+    let newDialogTitle = $state('Nouvelle conversation');
 
     //Déclaration états pour gestion de la conversation courante 
     let dialogs = $state([]);
@@ -90,12 +90,31 @@
         loading = true;
         // 1. Condition d'attachement à une conversation
         if (!selectedDialogId) {
-            alert("Sélectionne une conversation d'abord !");
-            return;
+            // 1a. Appel de la fonction de génération de titre
+            const generatedTitle= await generateTitleFromAI(userInputQuestion.text);
+            // 1b. Création dans Pocketbase
+            const response = await fetch('http://127.0.0.1:8090/api/collections/dialogs_api/records', {
+                method:'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title: generatedTitle})
+            });
+            //  1c. Récupération de la réponse, création de la conversation
+            const newConv = await response.json();
+            selectedDialogId = newConv.id;
+            await getDialogsFromPocketbase();
+        };
+        // 2.Vérifications pour update de titre (pocketbase)
+        const pbResponse = await fetch(`http://127.0.0.1:8090/api/collections/posts_api/records?filter=(conversation="${selectedDialogId}")`);
+        const pbData = await pbResponse.json();
+        const selectedDialog = allDialogs.find((d) => d.id === selectedDialogId);
+        if (pbData.items.length === 0 || selectedDialog.title === "Nouvelle conversation") {
+            const generatedTitle = await generateTitleFromAI(userInputQuestion.text);
+            await updateConversationTitle(selectedDialogId, generatedTitle);
+            await getDialogsFromPocketbase();
         };
         // 2. Création d'une variable intégrant l'historique des messages envoyés
         const messages = [
-            { role: "system", content: "Tu es un assistant utile." },
+            { role: "system", content: "Tu es un assistant pour un étudiant dans une formation de développeur web et web mobile." },
             ...dialogs.flatMap((dialog) => [
                 { role: "user", content: dialog.question },
                 { role: "assistant", content: dialog.answer },
@@ -191,6 +210,47 @@
         autoScrollDialog();
     };
 
+    async function generateTitleFromAI(userText) {
+        // 1. Prompt à envoyer à l'API pour génération de titre
+        const messages = [
+            {
+                role: "system",
+                content: `Tu es un assistant. Génére un titre court (3 à 4 mots max), clair et représentatif à partir du message utilisateur ci-dessous. Ne donne rien d'autre que le titre brut, sans guillemets.`,
+            },
+            { role: "user", content: userText }
+        ];
+        // 2. Appel API 
+        const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                model: "mistral-tiny",
+                messages
+            })
+        });
+        // 3.Vérification
+        if (!response.ok) {
+            newDialogTitle = "Nouvelle conversation";
+            return newDialogTitle;
+        }
+        // 4. Récupération de la donnée et assignation
+        const data = await response.json();
+        const generatedTitle = data.choices[0].message.content.trim();
+        newDialogTitle=generatedTitle
+        return newDialogTitle;
+    };
+
+    async function updateConversationTitle(id, newTitle) {
+        const response = await fetch(`http://127.0.0.1:8090/api/collections/dialogs_api/records/${id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: newTitle }),
+        });
+    };
+
     async function createConversation(event) {
         event.preventDefault();
         if (!newDialogTitle) {
@@ -254,10 +314,7 @@
 
 <aside class="navbar-container hidden"bind:this={showAsideConv}>
     <AsideConvHeader {closeAsideConv}/>
-    <AsideConvForm 
-        {createConversation}
-        bind:newDialogTitle
-    />
+    <AsideConvForm {createConversation}/>
     <AsideConvList
         {allDialogs}
         {selectConversation}
