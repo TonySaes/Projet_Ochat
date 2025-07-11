@@ -19,7 +19,7 @@ let { createConversation } =$props();
         justify-content: space-between;
         align-items: center;
         padding: 0.5rem 1.5rem;
-        background-color: blueviolet;
+        background-color: #9d6fd4;
         width: 90%;
         align-self: center;
     }

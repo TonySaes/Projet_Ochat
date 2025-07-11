@@ -37,23 +37,39 @@ let { dialogContainer=$bindable(), selectedDialogId, dialogs, loading }=$props()
     }
     .dialog-userText {
         align-self: flex-end;
-        width: 50%;
-        background-color: rgba(237, 81, 125, 0.717);
-        padding: 1rem;
-        border-radius: 5px;
+        max-width: 50%;
+        background-color: #2e7d32;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .dialog-userText:hover {
+        transform: scale(1.02);
+        opacity: 0.95;
     }
     .dialog-answerText {
-        width: 100%;
-        background-color: rgba(83, 83, 250, 0.687);
-        padding: 1rem;
-        border-radius: 5px;
+        max-width: 75%;
+        background-color: #1565c0;
+        padding:0.75rem 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .dialog-answerText:hover {
+        transform: scale(1.02);
+        opacity: 0.95;
     }
     .dialog-container__error {
         align-self: center;
         text-align: center;
         margin-top: 10rem;
         text-transform: uppercase;
-        text-shadow: rgb(224, 60, 60) 1px 0 10px;
+        background-color: #2e7d32;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+       
     }
     .loading-indicator {
         align-self: center;

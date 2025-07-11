@@ -43,10 +43,10 @@ let { allDialogs, selectConversation, selectedDialogId, deleteConversation }=$pr
         width: 90%;
     }
     .item-bloc__delete {
-        background-color: rgb(224, 60, 60);
+        background-color: #cf6679;
     }
     .item-bloc__delete:hover {
-        background-color: rgb(135, 35, 35);
+        background-color: #a65362;
     }
     .selected {
         border: 2px solid white;

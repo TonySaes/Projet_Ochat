@@ -24,7 +24,7 @@ let { closeAsideConv } = $props();
         justify-content: space-between;
     }
     .close-button {
-        background-color: rgb(224, 60, 60);
+        background-color: #cf6679;
         height: 2rem;
         width: 2rem;
         display: flex;
@@ -32,6 +32,6 @@ let { closeAsideConv } = $props();
         align-items: center;
     }
     .close-button:hover {
-        background-color: rgb(135, 35, 35);
+        background-color: #a65362;
     }
 </style>

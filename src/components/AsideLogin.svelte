@@ -39,7 +39,7 @@
 <style>
  .login-container {
         padding: 1rem;
-        background-color: #434141c6;
+        background-color: #393737e0;
         height: 20%;
         width: 100%;
         padding: 1rem;
@@ -56,7 +56,7 @@
         align-items: center;
     }
     .logoff-button {
-        background-color: rgb(224, 60, 60);
+        background-color: #cf6679;
         height: 2rem;
         padding: 0.5rem;
         display: flex;
@@ -64,16 +64,16 @@
         align-items: center;
     }
     .logoff-button:hover {
-        background-color: rgb(135, 35, 35);
+        background-color: #a65362;
     }
     .message-logoff {
-        text-shadow: rgb(224, 60, 60) 1px 0 10px;
+        text-shadow: #cf6679 1px 0 10px;
     }
     .hidden {
         display: none;
     }
     .close-button {
-        background-color: rgb(224, 60, 60);
+        background-color: #cf6679;
         height: 2rem;
         width: 2rem;
         display: flex;
@@ -81,6 +81,6 @@
         align-items: center;
     }
     .close-button:hover {
-        background-color: rgb(135, 35, 35);
+        background-color: #a65362;
     }
 </style>

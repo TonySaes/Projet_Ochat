@@ -41,5 +41,6 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        background-color: #9d6fd4;
     }
 </style>

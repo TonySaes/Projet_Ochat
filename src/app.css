@@ -4,9 +4,9 @@
 * {
   --little-spacing: 0.5rem;
   --default-pacing: 1rem;
-  --primary-color: #1f1e1e;
-  --secondary-color: white;
-  --button-color: rgb(79, 79, 237);
+  --primary-color: #121212;
+  --secondary-color: #e0e0e0;
+  --button-color: #2c2c2c;
 }
 #app {
     display: flex;
@@ -22,13 +22,24 @@ button{
     color: var(--secondary-color);
     padding: var(--little-spacing);
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
 }
 button:hover {
-  background-color: rgb(55, 55, 166);
+  background-color: #333333;
+  transform: scale(1.02);
+}
+button:focus {
+  outline: 2px solid #bb86fc;
+  outline-offset: 2px;
 }
 input, textarea {
-    border-radius: 5px;
-    border: none;
+  background-color: #1a1a1a;
+  color: var(--secondary-color);
+  border-radius: 6px;
+  border: 1px solid #2a2a2a;
+}
+input::placeholder {
+  color: #777;
 }

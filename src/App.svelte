@@ -368,10 +368,10 @@
         flex-direction: column;
         justify-content: flex-start;
         height: 100vh;
-        width: 80%;
+        width: 70%;
         gap: 1rem;
         padding: 1rem;
-        background-color: #434141c6;
+        background-color: #393737e0;
         z-index: 2;
         position: absolute;
     }
