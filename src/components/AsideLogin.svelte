@@ -55,6 +55,9 @@
         width: 70%;
         align-items: center;
     }
+    .login-button {
+        background-color: #9d6fd4;
+    }
     .logoff-button {
         background-color: #cf6679;
         height: 2rem;
