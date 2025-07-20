@@ -38,7 +38,7 @@
     // Déclaration fonctions
 
     //Déclarations fonctions de gestion du DOM + évènements
-     function revealAsideLogin() {
+    function revealAsideLogin() {
         showAsideLogin=true;
     };
     function closeAsideLogin() {
@@ -84,6 +84,39 @@
         dialogs = [];
     };
 
+    // Fonctions génériques d'appel API Mistral et Pocketbase
+    async function postMessageToPocketbase (message) {
+        await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(message),
+        });
+    };
+
+    async function postDialogsToPocketbase (message) {
+        const response = await fetch('http://127.0.0.1:8090/api/collections/dialogs_api/records', {
+                method:'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({messages: message})
+            });
+        return response;
+    };
+
+    async function postToMistralAPI (message) {
+        const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                model: "mistral-tiny",
+                messages : message,
+            })
+        });
+        return response;
+    };
+
     // Fonctions de gestion APIMistral et Pocketbase
     async function getDataFromAI(event) {
         event.preventDefault();
@@ -93,11 +126,7 @@
             // 1a. Appel de la fonction de génération de titre
             const generatedTitle= await generateTitleFromAI(userInputQuestion.text);
             // 1b. Création dans Pocketbase
-            const response = await fetch('http://127.0.0.1:8090/api/collections/dialogs_api/records', {
-                method:'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({title: generatedTitle})
-            });
+            const response = await postDialogsToPocketbase(generatedTitle);
             //  1c. Récupération de la réponse, création de la conversation
             const newConv = await response.json();
             selectedDialogId = newConv.id;
@@ -124,20 +153,7 @@
             { role: "user", content: userInputQuestion.text },
         ];
         // 4. Appel Mistral
-        const response = await fetch(
-            "https://api.mistral.ai/v1/chat/completions",
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    model: "mistral-tiny",
-                    messages,
-                }),
-            },
-        );
+        const response = await postToMistralAPI(messages);
         loading = false
         if (!response.ok) {
             alert(`Erreur: ${response.status}`);
@@ -145,7 +161,7 @@
         }
         // 5. Lire la réponse
         const data = await response.json();
-        console.log("Réponse Mistral:", data);
+        console.log(data);
         aiAnswer.text = data.choices[0].message.content;
         // 6. Ajouter localement
         dialogs.push({
@@ -154,25 +170,19 @@
         });
         // 7. Sauvegarder dans Pocketbase
         // 8a. Question utilisateur
-        await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                text: userInputQuestion.text,
-                is_ai_response: false,
-                conversation: selectedDialogId,
-            }),
-        });
+        const userMessage = {
+            text: userInputQuestion.text,
+            is_ai_response: false,
+            conversation: selectedDialogId,
+        };
+        postMessageToPocketbase(userMessage);
         // 8b. Réponse IA
-        await fetch("http://127.0.0.1:8090/api/collections/posts_api/records", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                text: aiAnswer.text,
-                is_ai_response: true,
-                conversation: selectedDialogId,
-            }),
-        });
+        const aiMessage = {
+            text: aiAnswer.text,
+            is_ai_response: true,
+            conversation: selectedDialogId,
+        };
+        postMessageToPocketbase(aiMessage);
         // 9. Reset
         userInputQuestion = {
             text: "",
@@ -222,17 +232,7 @@
             { role: "user", content: userText }
         ];
         // 2. Appel API 
-        const response = await fetch("https://api.mistral.ai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: "mistral-tiny",
-                messages
-            })
-        });
+        const response = await postToMistralAPI(messages);
         // 3.Vérification
         if (!response.ok) {
             newDialogTitle = "Nouvelle conversation";
@@ -259,11 +259,7 @@
             return;
         };
         // 1. Sauvegarde dans pocketbase : nouvelle conversation
-        await fetch("http://127.0.0.1:8090/api/collections/dialogs_api/records", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ title: newDialogTitle }),
-        });
+        await postDialogsToPocketbase({ title: newDialogTitle });
         // 2.Reset
         newDialogTitle = "";
         // 3.MAJ affichage de toutes les conversations
